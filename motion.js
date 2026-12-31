@@ -82,3 +82,119 @@ function celebrate(button) {
     burst.onfinish = () => bit.remove();
   }
 }
+
+// Keep the same mascot and its reaction when the search dialog opens.
+(() => {
+  const mascot = document.querySelector('.pop');
+  const button = mascot.querySelector('.boop');
+  const hearts = mascot.querySelector('#love');
+  const fields = [input, query];
+  let boopTimer, pending, pulse;
+
+  // Let a pointer boop leave the keyboard focus and the text selection intact.
+  let activeField;
+  button.addEventListener('pointerdown', event => {
+    const field = document.activeElement;
+    activeField = null;
+    if (fields.includes(field)) {
+      activeField = {field, start:field.selectionStart, end:field.selectionEnd, direction:field.selectionDirection};
+      event.preventDefault();
+    }
+  });
+  button.addEventListener('mousedown',event=>{
+    if (activeField) event.preventDefault();
+  });
+  button.addEventListener('click', event => {
+    // Touch WebKit may blur the textarea even after cancelling pointerdown.
+    if (activeField && event.detail) {
+      const {field,start,end,direction} = activeField;
+      if (field!==document.activeElement) field.focus({preventScroll:true});
+      field.setSelectionRange(start,end,direction);
+    }
+    activeField = null;
+    clearTimeout(boopTimer);
+    mascot.classList.remove('booped');
+    void mascot.offsetWidth;
+    mascot.classList.add('booped');
+    boopTimer = setTimeout(() => mascot.classList.remove('booped'), 850);
+  });
+
+  // Textareas do not expose their caret rectangle. Match their text layout in
+  // a hidden mirror, keeping the rest of the line for wrapping and bidi text.
+  const mirror = document.createElement('div');
+  mirror.setAttribute('aria-hidden','true');
+  mirror.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;overflow:hidden';
+  document.body.append(mirror);
+  const marker = document.createElement('span');
+  const copyStyles = ['font','lineHeight','letterSpacing','wordSpacing','textAlign',
+    'direction','whiteSpace','overflowWrap','wordBreak','tabSize','padding','textIndent'];
+  function caret(field) {
+    const format = getComputedStyle(field);
+    for (const prop of copyStyles) mirror.style[prop] = format[prop];
+    mirror.style.width = field.clientWidth+'px';
+    mirror.style.height = field.clientHeight+'px';
+    const end = field.selectionDirection === 'backward' ? field.selectionStart : field.selectionEnd;
+    marker.textContent = field.value.slice(end) || '\u200b';
+    mirror.replaceChildren(field.value.slice(0,end),marker);
+    const rect = marker.getClientRects()[0];
+    const x = (rect?.left ?? 0) - field.scrollLeft;
+    const y = (rect?.top ?? 0) - field.scrollTop + parseFloat(format.lineHeight)/2;
+    const bounds = field.getBoundingClientRect();
+    const clamp = value => Math.min(1,Math.max(0,value));
+    const fraction = clamp(x/field.clientWidth);
+    return {
+      x:bounds.left + bounds.width*fraction,
+      y:bounds.top + bounds.height*clamp(y/field.clientHeight),
+      fraction
+    };
+  }
+  function follow() {
+    pending = null;
+    const field = document.activeElement;
+    const editing = fields.includes(field) && field.value.length > 0;
+    mascot.classList.toggle('smitten',editing);
+    if (!editing) {
+      mirror.replaceChildren();
+      marker.textContent='';
+      return;
+    }
+    if (reduced.matches) return;
+    const target = caret(field);
+    const bounds = mascot.getBoundingClientRect();
+    const dx = target.x - (bounds.left + bounds.width*.48);
+    const dy = target.y - (bounds.top + bounds.height*.43);
+    const distance = Math.max(1,Math.hypot(dx,dy));
+    // Blend the exact direction with progress along the line so even changes
+    // at the far end of the editor move the eyes.
+    const direction = .55*dx/distance + .45*(2*target.fraction-1);
+    mascot.style.setProperty('--look-x', (10*direction)+'px');
+    mascot.style.setProperty('--look-y', (2+6*dy/distance)+'px');
+    mascot.style.setProperty('--lean', (5*direction)+'px');
+    mascot.style.setProperty('--tilt', (-6+7*direction)+'deg');
+  }
+  function schedule() {
+    if (reduced.matches) {
+      if (pending) cancelAnimationFrame(pending);
+      follow();
+      return;
+    }
+    if (!pending) pending = requestAnimationFrame(follow);
+  }
+  for (const field of fields) {
+    for (const type of ['focus','blur','scroll','selectionchange','click','keyup']) {
+      field.addEventListener(type,schedule);
+    }
+    field.addEventListener('input',()=>{
+      schedule();
+      if (reduced.matches || !field.value || !mascot.classList.contains('smitten')) return;
+      if (pulse?.playState==='running') return;
+      pulse = hearts.animate([{scale:'1'},{scale:'1.12'},{scale:'1'}],{duration:225,easing:'ease-out'});
+    });
+  }
+  document.addEventListener('selectionchange',schedule);
+  window.addEventListener('resize',schedule);
+  searchBox.addEventListener('close',schedule);
+  searchBox.addEventListener('animationend',e=>{ if (e.target===searchBox) schedule(); });
+  reduced.addEventListener('change',schedule);
+  document.fonts.ready.then(schedule);
+})();

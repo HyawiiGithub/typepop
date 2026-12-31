@@ -372,10 +372,14 @@ function search() {
 }
 function openSearch() {
   query.value = '';
+  searchBox.append($('.pop'));
   searchBox.showModal();
   query.focus();
   search();
 }
+searchBox.addEventListener('close',()=>{
+  if (!searchBox.open) $('.intro').append($('.pop'));
+});
 $('#finder').onclick = openSearch;
 $('#closeSearch').onclick = () => searchBox.close();
 query.oninput = search;

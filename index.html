@@ -8,12 +8,12 @@
   <title>TypePop | Fancy Text Generator</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="styles.js" defer></script>
   <script src="library.js" defer></script>
   <script src="ascii.js" defer></script>
-  <script src="app.js?v=2" defer></script>
-  <script src="motion.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="motion.js?v=3" defer></script>
 </head>
 <body>
   <canvas id="dots" aria-hidden="true"></canvas>
@@ -47,7 +47,53 @@
     <div class="intro">
       <h1>Fancy text generator<span>.</span></h1>
       <p>Type your text, pick a style, and copy it anywhere.</p>
-      <img class="pop" src="pop.svg" alt="">
+      <div class="pop">
+        <button type="button" class="boop" aria-label="Boop the TypePop mascot">
+          <svg class="buddy" aria-hidden="true" viewBox="0 0 320 192" fill="none">
+            <g stroke="#1b1916" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+              <!-- The arms and starburst -->
+              <path d="M113 119Q69 112 57 159M200 135Q255 167 265 100" stroke-width="10"/>
+              <path fill="#ff6536" d="M82 150Q63 149 76 134L94 113 69 102Q52 93 71 87L100 79 87 49Q80 32 98 39L127 51 130 21Q132 3 143 16L165 39 186 14Q198 1 199 20L201 51 236 38Q252 32 244 49L228 79 257 89Q273 96 256 104L226 118 243 145Q251 158 235 156L205 150 202 175H115L110 149Z"/>
+              <!-- Face -->
+              <g id="face">
+                <g id="gaze">
+                <g id="eyes" fill="#1b1916" stroke="none">
+                  <ellipse cx="135" cy="82" rx="8" ry="19"/>
+                  <ellipse cx="170" cy="82" rx="8" ry="19"/>
+                </g>
+                <g id="love">
+                  <g fill="#e91951" stroke-width="2.8">
+                    <path d="M134 96C130 92 116 84 119 74Q123 63 134 72Q145 63 149 74C152 84 138 92 134 96Z"/>
+                    <path d="M172 96C168 92 154 84 157 74Q161 63 172 72Q183 63 187 74C190 84 176 92 172 96Z"/>
+                  </g>
+                  <path d="M124 77q0-3 3-3m35 3q0-3 3-3" stroke="white" stroke-width="3.5"/>
+                </g>
+                </g>
+                <path id="squint" d="M121 90q12-23 23 0m17 0q11-23 23 0" stroke-width="6"/>
+                <path id="blush" d="M101 101l4-7m4 8 4-7m82 6 4-7m4 8 4-7" stroke="#c43828" stroke-width="3.5"/>
+                <path d="M116 106Q145 148 189 104M112 110q1-6 8-7m64-2q6-1 9 6" stroke-width="4"/>
+              </g>
+              <!-- Glove gripping the box -->
+              <path fill="white" d="M37 158q-6-10 5-15 14-7 32-1 12 4 9 15"/>
+              <path fill="white" d="M34 177C19 180 19 161 31 155Q42 145 63 148C78 149 97 158 86 175Q81 181 74 177Q70 187 55 182Q41 188 34 177Z"/>
+              <path d="M34 177q-2-9 4-15M55 182q-4-7-1-18M74 177q1-9-3-14"/>
+              <!-- Raised glove -->
+              <g id="glove"><g transform="translate(7 -2) rotate(13 265 81)">
+                <path fill="white" d="M244 114q0-12 8-16l26 2q9 2 7 11c-2 12-36 11-41 3Z"/>
+                <path fill="white" d="M253 104q-20-20-10-37 2-4 9-5L239 31c-6-18 10-22 17-8l13 29 9-31c5-18 23-14 18 5l-10 36q17 7 4 27-2 10-12 17-12 5-25-2Z"/>
+                <path fill="white" d="M287 61c-8-4-13 1-15 9l-2 7c-3 13 10 16 15 7l4-8M272 69c1-11-12-16-17-6"/>
+                <path fill="white" d="M244 68q6-10 19-4l8 4c11 6 6 17-4 15l-9-2q9 6 6 15"/>
+              </g></g>
+            </g>
+            <g fill="currentColor">
+              <path id="stars" d="M38 52Q40 72 56 74Q40 77 38 96Q35 77 19 74Q35 72 38 52ZM65 23q1 11 10 13-9 1-10 13-2-12-11-13 9-2 11-13Z"/>
+              <path d="M290 122q2 15 14 17-12 2-14 17-2-15-14-17 12-2 14-17Z"/>
+            </g>
+          </svg>
+        </button>
+        <span class="speech" aria-hidden="true">Boop!</span>
+        <span class="burst" aria-hidden="true"><i>♥</i><i>✦</i><i>♥</i><i>✦</i></span>
+      </div>
     </div>
     <section class="editor" aria-label="Text editor">
       <textarea id="input" rows="2" placeholder="Type or paste your text here..." dir="auto" aria-label="Your text" spellcheck="false"></textarea>
