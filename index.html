@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn your text into bold, italic, cursive, gothic and decorative Unicode styles. Preview, copy and paste for bios, posts and chats.">
+  <title>TypePop — Fancy Text Generator</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="styles.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.7A9.2 9.2 0 0 1 9.3 3.3a9 9 0 1 0 11.4 11.4Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.7 3.5 12C-1 6.7 6.4-.8 12 5.9 17.6-.8 25 6.7 20.5 12Z"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.6C12.2 12.3 12 13 12 14m0 3h.01"/></symbol>
+    <symbol id="paste" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="4.5" rx="1.5"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14q0 1 1 1h10q1 0 1-1l1-14m-9 5v6m4-6v6"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2q3 0 7 6t7 6h2m-3-3 3 3-3 3M3 18h2q2.2 0 4.2-2.7m5.4-6.4Q17 6 19 6h2m-3-3 3 3-3 3"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">TypePop</a>
+      <button id="finder" aria-haspopup="dialog" aria-label="Search fonts"><svg><use href="#search"/></svg><span>What font are you looking for?</span><kbd>Ctrl K</kbd></button>
+      <nav aria-label="Tools">
+        <button id="info" aria-label="How it works"><svg><use href="#help"/></svg><span>How it works</span></button>
+        <button id="saved" aria-label="Favorites" aria-pressed="false"><svg><use href="#heart"/></svg><span>Favorites</span><b hidden id="total"></b></button>
+        <button id="theme" aria-label="Switch to dark mode"><svg><use href="#moon"/></svg></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Fancy text generator<span>.</span></h1>
+      <p>Type your text, pick a style, and copy it anywhere.</p>
+      <img class="pop" src="pop.svg" alt="">
+    </div>
+    <section class="editor" aria-label="Text editor">
+      <textarea id="input" rows="2" placeholder="Type or paste your text here..." dir="auto" aria-label="Your text" spellcheck="false"></textarea>
+      <div class="actions">
+        <button id="pasteButton"><svg><use href="#paste"/></svg>Paste</button>
+        <button id="example"><svg><use href="#shuffle"/></svg>Try example</button>
+        <button id="clear" hidden><svg><use href="#trash"/></svg>Clear</button>
+        <span id="counter">0 characters</span>
+      </div>
+    </section>
+    <div class="toolbar">
+      <div id="filters" role="group" aria-label="Filter styles"></div>
+      <div id="layout" role="group" aria-label="Display">
+        <button aria-pressed="true" aria-label="Grid view" title="Grid view" data-mode="grid"><svg><use href="#grid"/></svg></button>
+        <button aria-pressed="false" aria-label="List view" title="List view" data-mode="list"><svg><use href="#list"/></svg></button>
+      </div>
+    </div>
+    <div id="favoritesBar" hidden><h2>Favorites</h2><button id="showAll">Show all styles</button></div>
+    <section id="results" aria-label="Text styles"></section>
+    <div id="empty" hidden><svg><use href="#heart"/></svg><h2>No favorites yet</h2><p>Use the heart on a style to save it here.</p><button>Browse styles</button></div>
+    <noscript>Enable JavaScript to generate text styles.</noscript>
+  </main>
+  <footer class="wrap"><span>TypePop by <a href="https://github.com/HyawiiGithub">HyawiiGithub</a></span><a href="#top">Back to top ↑</a></footer>
+  <template id="card">
+    <article>
+      <h2></h2>
+      <button class="favorite"><svg><use href="#heart"/></svg></button>
+      <div class="sample" dir="auto"></div>
+      <button class="copy"><svg><use href="#copy"/></svg><span>Copy</span></button>
+    </article>
+  </template>
+  <dialog aria-labelledby="helpTitle">
+    <form method="dialog"><button aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <h2 id="helpTitle">How it works</h2>
+    <p>Type or paste a message above the styles. Each preview changes as you type. When the box is empty, you can try copying “Hello, world!” instead.</p>
+    <p>Pick <strong>Copy</strong> next to a style, then paste it into a bio, chat, or post. Tap a heart to keep that style in <strong>Favorites</strong> on this browser.</p>
+    <h3>Why do some letters stay the same?</h3>
+    <p>TypePop swaps letters for Unicode characters. Most styles cover A–Z and a–z. Some also cover digits. Other characters can stay unchanged, and some apps may display boxes or read letters aloud individually.</p>
+    <p>Your text is converted on this device and isn’t saved by TypePop.</p>
+  </dialog>
+  <dialog id="searchBox" aria-label="Find a font">
+    <div class="searchline">
+      <svg><use href="#search"/></svg>
+      <input type="search" id="query" placeholder="What font are you looking for?" autocomplete="off" spellcheck="false" aria-label="Search by name or paste styled text" role="combobox" aria-controls="matches" aria-expanded="true" aria-autocomplete="list">
+      <button id="closeSearch" aria-label="Close search"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="searchTools"><span id="hint" role="status">Popular styles</span><button id="pasteFont"><svg><use href="#paste"/></svg>Paste a font</button></div>
+    <div id="matches" role="listbox" aria-label="Font styles"></div>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
