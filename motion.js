@@ -88,8 +88,42 @@ function celebrate(button) {
   const mascot = document.querySelector('.pop');
   const button = mascot.querySelector('.boop');
   const hearts = mascot.querySelector('#love');
+  const face = mascot.querySelector('#face');
   const fields = [input, query];
-  let boopTimer, pending, pulse;
+  let boopTimer, pending, pulse, pointer;
+
+  function followMouse() {
+    if (!pointer || reduced.matches) {
+      mascot.style.removeProperty('--mouse-x');
+      mascot.style.removeProperty('--mouse-y');
+      return;
+    }
+    // Measure in the tilted face's coordinates, independent of eye movement.
+    const matrix = face.getScreenCTM();
+    if (!matrix) return;
+    const point = pointer.matrixTransform(matrix.inverse());
+    const dx = point.x - 152.5, dy = point.y - 82;
+    // Ease toward the center up close and limit travel near the smile.
+    const distance = Math.hypot(dx,dy,85);
+    mascot.style.setProperty('--mouse-x', (15*dx/distance)+'px');
+    mascot.style.setProperty('--mouse-y', (9*dy/distance)+'px');
+  }
+  function trackPointer(event) {
+    if (event.pointerType !== 'mouse' || reduced.matches) return;
+    pointer = new DOMPoint(event.clientX,event.clientY);
+    if (!mascot.classList.contains('smitten')) schedule();
+  }
+  function resetPointer() {
+    pointer = null;
+    followMouse();
+  }
+  document.addEventListener('pointermove',trackPointer,{passive:true});
+  document.documentElement.addEventListener('pointerleave',resetPointer);
+  window.addEventListener('blur',resetPointer);
+  window.addEventListener('scroll',()=>{
+    if (pointer && !mascot.classList.contains('smitten')) schedule();
+  },{passive:true});
+  reduced.addEventListener('change',resetPointer);
 
   // Let a pointer boop leave the keyboard focus and the text selection intact.
   let activeField;
@@ -154,8 +188,11 @@ function celebrate(button) {
     const editing = fields.includes(field) && field.value.length > 0;
     mascot.classList.toggle('smitten',editing);
     if (!editing) {
-      mirror.replaceChildren();
-      marker.textContent='';
+      if (mirror.hasChildNodes()) {
+        mirror.replaceChildren();
+        marker.textContent='';
+      }
+      followMouse();
       return;
     }
     if (reduced.matches) return;
